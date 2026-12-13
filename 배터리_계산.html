@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>배터리_계산기</title>
+<title>배터리_계산</title>
 <style>
   *{box-sizing:border-box}
   :root{
@@ -56,8 +56,10 @@
   .slider-wrapper{position:relative;width:100%;margin:10px 0 0}
   /* 잔량 구간별 색상: 눈금과 끝점을 맞추고 0%·100% 라벨에 좌우 여유 공간 확보 */
   .battery-slider{appearance:none;-webkit-appearance:none;width:100%;height:10px;border-radius:99px;outline:none;margin:0;background-color:transparent;background-image:linear-gradient(to right,var(--zone-zero) 0%,var(--zone-zero) 1%,var(--zone-low) 1%,var(--zone-low) 30%,var(--zone-caution) 30%,var(--zone-caution) 40%,var(--zone-good) 40%,var(--zone-good) 90%,var(--zone-orange) 90%,var(--zone-orange) 99%,var(--zone-full) 99%,var(--zone-full) 100%);background-size:calc(100% - 16px) 100%;background-position:center center;background-repeat:no-repeat;padding:0;border:0;cursor:pointer;box-sizing:border-box;display:block}
-  .battery-slider::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);border:2px solid #202328;box-shadow:0 0 0 1px var(--accent)}
-  .battery-slider::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--accent);border:2px solid #202328;box-shadow:0 0 0 1px var(--accent)}
+  .battery-slider::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;position:relative;z-index:3;width:16px;height:16px;border-radius:50%;background:var(--accent);border:2px solid #202328;box-shadow:0 0 0 1px var(--accent)}
+  .battery-slider::-moz-range-thumb{position:relative;z-index:3;width:16px;height:16px;border-radius:50%;background:var(--accent);border:2px solid #202328;box-shadow:0 0 0 1px var(--accent)}
+  /* 41~50%: 초록색 권장 구간 위에 노란 사선을 겹쳐 강조 */
+  .slider-hatch{position:absolute;z-index:2;pointer-events:none;top:47px;left:calc(41% + 1.44px);width:calc(9% - 1.44px);height:10px;border-radius:2px;background:repeating-linear-gradient(135deg,transparent 0 3px,var(--zone-caution) 3px 5px,transparent 5px 8px);opacity:.95}
   
   /* 슬라이더 위쪽은 전압(V), 아래쪽은 잔량(%)으로 분리된 동일 간격 눈금 */
   .slider-scale-abs{position:relative;height:46px;margin:0 8px;box-sizing:border-box;overflow:visible}
@@ -98,6 +100,7 @@
   @media(max-width:480px){
     .slider-panel{padding:12px 10px}
     .slider-scale-abs{height:48px;margin-left:8px;margin-right:8px}
+    .slider-hatch{top:49px}
     .slider-mark-abs{font-size:11px}
     .slider-scale-top .mark-label{font-size:11px;letter-spacing:-.3px}
     .slider-scale-bottom .mark-label{font-size:13px;padding:1px 2px}
@@ -111,7 +114,21 @@
 
   .settings-btn{max-width:520px;margin:14px auto 0;display:block;background:#4a4d54;font-size:15px;padding:11px}
   .settings{max-width:760px;margin:14px auto 0;padding:16px;background:#1d1f23;border-radius:10px;width:100%;box-sizing:border-box}
+  .settings label{display:block;margin:0 0 5px;font-size:12px;color:#c5c9d1}
+  .settings input{width:100%;min-width:0;padding:9px 8px;border:1px solid #555;border-radius:7px;background:#121315;color:#f4f6f8;font-size:15px;outline:none}
+  .settings input:focus{box-shadow:0 0 0 2px #ffffff18}
+  .setting-ah label{color:#76baff}.setting-ah input{border-color:#347fbd;background:#142638;color:#e3f2ff}.setting-ah input:focus{box-shadow:0 0 0 2px #4aa8ff40}
+  .setting-amp label{color:#65dfc7}.setting-amp input{border-color:#279c86;background:#132a27;color:#ddfff7}.setting-amp input:focus{box-shadow:0 0 0 2px #37d8c040}
+  .setting-price label{color:#ffc36b}.setting-price input{border-color:#b77a2e;background:#302416;color:#fff0d8}.setting-price input:focus{box-shadow:0 0 0 2px #ffbb5540}
+  /* 슬라이더의 수동 0%·100% 기준은 서로 다른 색으로 구분 */
+  .setting-zero label{color:#9bb8ff}.setting-zero input{border-color:#5878c8;background:#17233e;color:#e4ebff}.setting-zero input:focus{box-shadow:0 0 0 2px #789cff55}
+  .setting-full label{color:#ff9aab}.setting-full input{border-color:#b94d68;background:#351b26;color:#ffe5eb}.setting-full input:focus{box-shadow:0 0 0 2px #ff789955}
   .settings button{margin-top:12px;font-size:15px;padding:11px}
+  .settings-actions{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+  .settings-actions .note{flex:1;min-width:180px;margin:0;font-size:12px}
+  .settings-actions button{width:auto;min-width:156px;margin:0;background:#555a63;border:1px solid #747b87}
+  .zero-mode-label{display:block;margin-top:4px;color:#aeb3bc;font-size:11px;line-height:1.35}
+  @media(max-width:480px){.settings-actions{display:block}.settings-actions button{width:100%;margin-top:8px}}
 
   button{margin-top:14px;width:100%;padding:12px;border:0;border-radius:9px;background:#686b73;color:white;font-size:15px;font-weight:bold;cursor:pointer}
   button:hover{filter:brightness(1.15)}
@@ -216,17 +233,18 @@
   <div class="card">
     <div class="main-input">
       <div class="voltage-field">
-        <div class="voltage-title">🔋배터리_계산기🛺</div>
+        <div class="voltage-title">🔋배터리_계산🛺</div>
 
       </div>
     </div>
 
     <!-- 잔량 슬라이더 패널 (하단 상태표시줄 포함) -->
     <div class="slider-panel">
-      <div class="slider-heading" aria-label="현재 배터리 전압 및 잔량"><input id="voltage" class="inline-voltage-input" type="number" min="55" max="67.2" step="0.1" value="64.0" aria-label="현재 배터리 전압(V)" autofocus><span class="slider-percent-readout">= <span id="sliderPercent">50%</span></span></div>
+      <div class="slider-heading" aria-label="현재 배터리 전압 및 잔량"><input id="voltage" class="inline-voltage-input" type="number" min="40" max="67.2" step="0.1" value="63.6" aria-label="현재 배터리 전압(V)" autofocus><span class="slider-percent-readout">= <span id="sliderPercent">50%</span></span></div>
       <div class="slider-wrapper">
         <div id="sliderScaleTop" class="slider-scale-abs slider-scale-top" aria-hidden="true"></div>
         <input id="socSlider" class="battery-slider" type="range" min="0" max="100" step="1" value="50" aria-label="배터리 잔량 슬라이더" onfocus="this.blur();">
+        <div class="slider-hatch" aria-hidden="true"></div>
         <div id="sliderScaleBottom" class="slider-scale-abs slider-scale-bottom" aria-hidden="true"></div>
       </div>
       <!-- 상태표시줄 (충전 시간과 비고 사이 빈칸 공백 확보) -->
@@ -234,31 +252,59 @@
     </div>
 
     <div class="result">
-      <div class="box"><div class="title"><span class="box-pct bright-blue">80%</span>까지 충전시간</div><div class="target-voltage">목표 전압: 66.0V</div><div id="t80" class="value bright-blue">-</div></div>
-      <div class="box"><div class="title"><span class="box-pct bright-yellow">90%</span>까지 충전시간</div><div class="target-voltage">목표 전압: 66.6V</div><div id="t90" class="value bright-yellow">-</div></div>
-      <div class="box"><div class="title"><span class="box-pct bright-red">100%</span>까지 충전시간</div><div class="target-voltage">목표 전압: 67.2V</div><div id="t100" class="value bright-red">-</div></div>
+      <div class="box"><div class="title"><span class="box-pct bright-blue">80%</span>까지 충전시간</div><div id="target80" class="target-voltage">목표 전압: 65.9V</div><div id="t80" class="value bright-blue">-</div></div>
+      <div class="box"><div class="title"><span class="box-pct bright-yellow">90%</span>까지 충전시간</div><div id="target90" class="target-voltage">목표 전압: 66.5V</div><div id="t90" class="value bright-yellow">-</div></div>
+      <div class="box"><div class="title"><span class="box-pct bright-red">100%</span>까지 충전시간</div><div id="target100" class="target-voltage">목표 전압: 67.2V</div><div id="t100" class="value bright-red">-</div></div>
     </div>
 
     <!-- 현재 기본값 문구 -->
-    <div id="defaultSpecText" class="sub">현재 기본값: 🔋리튬배터리: 60V 70Ah · ⚡충전기: 60V 10A (600W~730W MAX) · ⚡전기료: 214.6원/kWh</div>
+    <div id="defaultSpecText" class="sub">현재 기본값: 🔋16S 70Ah · 정격 59.2V · 완충 67.2V · 0% 59.2V · ⚡충전 10A · 전기료 214.6원/kWh</div>
     <button class="settings-btn" onclick="toggleSettings()">⚙️ 설정 변경</button>
 
     <div id="settings" class="settings" style="display:none">
       <div class="grid">
         <div>
+          <label>직렬 셀 수 (S)</label>
+          <input id="cellCount" type="number" min="1" max="40" step="1" value="16">
+        </div>
+        <div>
+          <label>셀당 정격 전압 (V)</label>
+          <input id="cellNominalV" type="number" min="0.1" max="5" step="0.01" value="3.7">
+        </div>
+        <div>
+          <label>셀당 완충 전압 (V)</label>
+          <input id="cellFullV" type="number" min="0.1" max="5" step="0.01" value="4.2">
+        </div>
+        <div class="setting-zero">
+          <label>슬라이더 0% 기준 전압 (V)</label>
+          <input id="zeroV" type="number" min="40" max="67.1" step="0.1" value="59.2">
+          <small id="zeroModeLabel" class="zero-mode-label">기본값: 정격 전압 합계와 연동 (16 × 3.7V = 59.2V)</small>
+        </div>
+        <div class="setting-full">
+          <label>슬라이더 100% 기준 전압 (V)</label>
+          <input id="fullV" type="number" min="40.1" max="200" step="0.1" value="67.2">
+          <small id="fullModeLabel" class="zero-mode-label">기본값: 셀 완충 전압 합계와 연동 (16 × 4.2V = 67.2V)</small>
+        </div>
+        <div class="setting-ah">
           <label>배터리 용량 (Ah)</label>
           <input id="ah" type="number" min="1" step="1" value="70">
         </div>
-        <div>
+        <div class="setting-amp">
           <label>충전 전류 (A)</label>
           <input id="amp" type="number" min="1" step="0.1" value="10">
         </div>
-        <div>
+        <div class="setting-price">
           <label>전기요금 (원/kWh)</label>
           <input id="price" type="number" min="0" step="0.1" value="214.6">
         </div>
       </div>
-      <button onclick="calculate()">설정 적용</button>
+      <div id="ratedVoltageFormula" class="note" style="margin-top:8px;color:#76baff;font-weight:bold">정격 계산식: 16 × 3.7V = 59.2V (정격 전압)</div>
+      <div id="fullVoltageFormula" class="note" style="margin-top:4px;color:#a3ff52;font-weight:bold">완충 계산식: 16 × 4.2V = 67.2V (100% 완충)</div>
+      <div class="note" style="margin-top:4px">셀 수 × 셀당 정격 전압 합계가 슬라이더 0%의 기본값이며, 셀 수 × 셀당 완충 전압 합계가 100%의 기본값입니다. 두 기준 전압은 각각 직접 수정할 수 있고, 수동 입력값도 자동 저장됩니다. 셀 수·셀당 전압을 변경하면 기본 연동 상태의 기준값만 자동 갱신됩니다.<br>0%와 100% 수동 입력칸은 색상으로 구분했습니다. 모든 계산식·슬라이더·눈금·기준표·충전 예상값은 입력 즉시 갱신됩니다. 계산기 최초 실행 및 기본값 복원 시 현재 전압 입력은 슬라이더 50%에 해당하는 전압에서 시작합니다. 슬라이더 41~50% 구간은 초록색 바탕에 노란 사선으로 표시합니다.</div>
+      <div class="settings-actions">
+        <div id="settingsSaveStatus" class="note">설정 변경값은 이 브라우저에 자동 저장됩니다.</div>
+        <button type="button" onclick="resetSettings()">↺ 기본값으로 되돌리기</button>
+      </div>
     </div>
   </div>
 
@@ -271,11 +317,19 @@
       <tbody>
         <tr><td>80% (CC) 고속 구간🌱</td><td id="s80" class="bright-blue">-</td><td id="ah80">-</td><td id="tt80" class="bright-blue">-</td><td id="k80">-</td><td id="won80">-</td></tr>
         <tr><td>90% (CV1) 권장 충전🚩</td><td id="s90" class="bright-yellow">-</td><td id="ah90">-</td><td id="tt90" class="bright-yellow">-</td><td id="k90">-</td><td id="won90">-</td></tr>
-        <tr><td>100% (CV2) 완충 장거리❗</td><td id="s100" class="bright-red">-</td><td id="ah100">-</td><td id="tt100" class="bright-red">-</td><td id="k100">-</td><td id="won100">-</td></tr>
+        <tr><td>100% (CV2) 완충 장거리💯</td><td id="s100" class="bright-red">-</td><td id="ah100">-</td><td id="tt100" class="bright-red">-</td><td id="k100">-</td><td id="won100">-</td></tr>
       </tbody>
     </table>
     <div class="note">
-      ※ 소비전력 및 전기요금은 충전기 효율(약 88%)과 CC(고속)/CV(저속) 구간의 전압 및 전류 변화를 반영한 추산치입니다.
+      <b>⏱️ 충전시간 계산 방식 및 구간별 전류 가정</b><br>
+      • <b>CC 구간 (현재 잔량~80%)</b>: 설정 충전전류의 <b>100%</b>를 유지한다고 가정합니다. 설정이 10A이면 평균 10.0A입니다.<br>
+      • <b>CV1 구간 (80~90%)</b>: 설정 충전전류의 <b>70%</b>를 평균전류로 가정합니다. 설정이 10A이면 평균 7.0A입니다.<br>
+      • <b>CV2 구간 (90~100%)</b>: 설정 충전전류의 <b>56%</b>를 평균전류로 가정합니다. 설정이 10A이면 평균 5.6A입니다.<br>
+      <b>계산식</b>: 구간별 필요 충전량(Ah) = 배터리 용량(Ah) × 해당 구간의 잔량 차이(%) ÷ 100. 구간별 충전시간(h) = 필요 충전량(Ah) ÷ 구간 평균전류(A). 목표까지 해당하는 구간의 시간을 합산합니다.<br>
+      <b>계산 예시</b>: <span id="chargeExampleText">현재 배터리 설정과 0%·100% 기준에 맞춰 예시 전압의 잔량 및 충전시간을 자동 계산합니다.</span><br>
+      ※ 위 100%·70%·56%는 <b>충전 설정전류에 대한 비율</b>이며, 모든 충전기에서 측정되는 고정 전류값이나 제조사 표준값은 아닙니다. 계산 편의를 위한 평균전류 가정입니다.<br>
+      ※ 실제 시간은 충전기 출력, BMS 제한, 셀 밸런싱, 온도, 배터리 노화 및 실제 CC/CV 전류 곡선에 따라 달라집니다. 전압으로 환산한 잔량도 참고 추정치이므로 실측 충전시간과 차이가 날 수 있습니다.<br>
+      ※ 소비전력 및 전기요금은 충전 효율 약 88%와 현재 잔량~목표 잔량 구간의 평균 전압을 사용한 추산치입니다.
     </div>
   </div>
 
@@ -296,44 +350,295 @@
     </table>
     <div class="note">
       ※ 기준전압은 정차 후 5~10분 이상 경과한 💤무부하(안정화) 상태 기준입니다.<br>
-      ⚠️ 🛺주행중 이거나🧗언덕에서 3~5V가 강하되어 순간(57~58V)에서 일시정지 된다.
+      ⚠️ 🛺주행 중이나 🧗언덕에서 약 3~5V가 순간 강하되어 사용 경험상 57~58V 부근에서 일시 정지될 수 있습니다. 이는 부하 중 순간 전압 강하 기록이며, 안정화 전압이나 BMS 방전 차단 전압을 뜻하지 않습니다.<br>
+      📌 기본 예시(16S 삼원계)는 정격 16 × 3.7V = 59.2V를 0%, 완충 16 × 4.2V = 67.2V를 100%로 둡니다. 슬라이더 0%·100% 값은 각각 직접 변경할 수 있습니다. 0% 표시값은 실제 완전 방전점 또는 BMS 차단 전압이 아니며, 중간 잔량별 전압은 기본 참고 곡선을 설정 범위에 맞춰 환산한 추정치입니다.
     </div>
   </div>
 
   <div class="card">
     <h2>🅿️ 배터리 관리 및 장기 보관 가이드</h2>
     <div class="note" style="font-size:13.5px">
-      🛑 <b>낮은 SOC(잔량) 구간의 취약성 (⚠️ 잔량이 낮을수록 전압 강하 곡선이 훨씬 더 크게 내려간다!)<br>
-      • ⚠️ 잔량이 부족할 때 고부하(🧗등판 등)가 겹치면 전압이 급락하여 BMS가 ⚡차단 주의!<br>
-      • ⚡ 특정 구간(30~40%)미만 전압이 급격하게 떨어지는 가파른📉곡선(Discharge Curve)을 그린다.<br><br>
+      🛑 <b>낮은 SOC(잔량) 구간의 취약성</b><br>
+      • ⚠️ 잔량이 낮을수록 방전 전압 곡선이 가파르게 내려갈 수 있으며, 약 30~40% 미만은 특히 주의가 필요합니다.<br>
+      • 🧗 등판 등 고부하가 겹치면 순간적으로 약 3~5V 전압이 강하될 수 있습니다. 사용 메모상 57~58V 부근에서 일시 정지되는 현상이 있습니다.<br>
+      • 📌 부하 중 순간 전압은 정차 후 5~10분 안정화된 전압과 다르므로, 순간 강하값을 잔량 기준표에 그대로 대입하지 마세요.<br><br>
 
       🔋 <b>장기 보관 기준 (1~3개월 이상 주차)</b><br>
-      • 🟢 <b>약 64.0V (약 50%)</b> 전후 상태로 보관하는 것이 가장 안전합니다.<br>
-      • 🔴 67.2V(100% 완충) 상태로 장기간 방치 시 셀 열화가 가속화됩니다.<br>
-      • 🔴 과도한 방전 상태로 방치할 경우 자연 방전으로 인해 BMS 저전압 차단이 발생할 수 있습니다.<br><br>
+      • 🟢 현재 기준표에서 <b>약 50%에 해당하는 <span id="storage50V">63.6V</span></b> 전후를 보관 참고값으로 사용합니다. 실제 보관 잔량은 BMS 잔량 표시와 배터리 제조사 권장값을 우선하세요.<br>
+      • 🔴 <span id="fullVoltageGuide">67.2V</span> 완충 상태로 장기간 방치하는 것은 피하고, 과도한 방전 상태도 피하세요.<br>
+      • 🔴 장기 방치 중 자연 방전으로 BMS 저전압 보호가 작동할 수 있으므로 주기적으로 잔량을 확인하세요.<br><br>
 
       🧠 <b>배터리 수명 연장을 위한 핵심 팁</b><br>
-      • ⭐ <b>권장 일상 사용 구간: 30%(62.8V) ~ 90%(66.6V)</b><br>
-      • ⚡ 80%(66.0V) 도달 이후부터는 속도가 줄어드는 CV(저속) 충전 구간으로 진입합니다.<br>
-      • 🔌 완충(녹색등 전환) 후에는 충전기를 오랫동안 꽂아두지 말고 분리해 주세요.
+      • ⭐ <b>권장 일상 사용 구간: 30%(<span id="daily30V">62.3V</span>) ~ 90%(<span id="daily90V">66.5V</span>)</b> — 별도의 주행 여유도 표시가 아닌, 업로드한 사용 메모의 권장 구간입니다.<br>
+      • ⚡ 80% 도달 이후부터는 충전 속도가 줄어드는 CV(저속) 구간으로 진입합니다.<br>
+      • 🔌 완충(충전기 녹색등 전환) 후에는 충전기를 오랫동안 꽂아두지 말고 분리하세요.<br><br>
+
+      🔎 <b>배터리 종류별 정격·완충 전압 비교 (계산 예시)</b><br>
+      • 🔋 <b>삼원계 리튬 16S:</b> 셀 16개 직렬 연결<br>
+      &nbsp;&nbsp;정격: 셀당 3.7V → <b>16 × 3.7V = 59.2V</b><br>
+      &nbsp;&nbsp;완충: 셀당 4.2V → <b>16 × 4.2V = 67.2V</b><br>
+      • 🟩 <b>리튬인산철 20S:</b> 셀 20개 직렬 연결<br>
+      &nbsp;&nbsp;정격: 셀당 3.2V → <b>20 × 3.2V = 64.0V</b><br>
+      &nbsp;&nbsp;완충: 셀당 3.65V → <b>20 × 3.65V = 73.0V</b><br>
+      • ⚠️ <b>주의:</b> 위 값은 일반적인 셀 전압을 사용한 구성 예시입니다. 삼원계 셀도 제조사에 따라 정격 전압을 3.6V 등으로 표기할 수 있으므로 실제 셀 사양·직렬 구성(S)·BMS 충전 차단 전압을 우선 확인하세요. 같은 60V급이라도 완충 전압은 서로 다를 수 있습니다.
     </div>
   </div>
 </div>
 
 <script>
-const points = [
-  [0,   60.0, "약 5시간 35분", "약 6시간 35분", "약 7시간 50분", "💥 완전 방전 (BMS 저전압 보호)"],
-  [10,  61.2, "약 4시간 55분", "약 5시간 55분", "약 7시간 10분", "💢 위험: 심방전 상태"],
-  [20,  62.0, "약 4시간 12분", "약 5시간 12분", "약 6시간 27분", "⚠️ 주의: 최저 잔량(🚫경사면 주행불가)"],
-  [30,  62.8, "약 3시간 30분", "약 4시간 30분", "약 5시간 45분", "🚩 충전 시작점(평지 주행시)"],
-  [40,  63.5, "약 2시간 48분", "약 3시간 48분", "약 5시간 03분", "🟢 권장 충전🧗언덕 순간(57~58V) 정지"],
-  [50,  64.0, "약 2시간 06분", "약 3시간 06분", "약 4시간 21분", "🅿️ 장기보관 권장🔋전압"],
-  [60,  64.6, "약 1시간 24분", "약 2시간 24분", "약 3시간 39분", "🛺정상 사용 구간"],
-  [70,  65.3, "약 42분",       "약 1시간 42분", "약 2시간 27분", "🛺정상 사용 구간"],
-  [80,  66.0, "완료 (CC)",     "약 1시간",      "약 2시간 15분", "⚡ 저속 충전 시작 | (CV1 시작)"],
-  [90,  66.6, "완료",          "완료 (CV1)",    "약 1시간 15분", "🚩 권장 충전 종료점 | (CV2 시작)"],
-  [100, 67.2, "완료",          "완료",          "완료 (CV2)",    "🔴 완충 종료(충전기 종료)"]
+const basePoints = [
+  [0,   59.2, "💀 0% 표시 기준 (정격:16S × 3.7V)"],
+  [10,  60.5, "❌ 매우위험: (간단한 부하시 꺼짐)"],
+  [20,  61.4, "💢 위험: (평지 주행 부하시🚫멈춤)"],
+  [30,  62.3, "😡 주의: (평지 주행 최소값)"],
+  [40,  63.1, "🚩 최소 충전📐(언덕 부하시 57V⛔정지)"],
+  [50,  63.6, "🅿️ 장기보관💤권장 충전 시작🔋"],
+  [60,  64.3, "🟢 경사면📐(높은 언덕 원할)"],
+  [70,  65.1, "🛺 정상 사용 구간"],
+  [80,  65.9, "🌱 저속 충전 시작 | (CV1 시작)"],
+  [90,  66.5, "🚩 권장 충전 종료점 | (CV2 시작)"],
+  [100, 67.2, "💯 완충 종료 (완충:16S × 4.2V) "]
 ];
+
+let points = basePoints.map(row => [...row]);
+
+const SETTINGS_KEY = "battery_calculator_settings_v1";
+const DEFAULT_SETTINGS = {
+  cellCount: 16,
+  cellNominalV: 3.7,
+  cellFullV: 4.2,
+  zeroV: 59.2,
+  zeroVMode: "rated",
+  fullV: 67.2,
+  fullVMode: "cells",
+  ah: 70,
+  amp: 10,
+  price: 214.6
+};
+let zeroVMode = "rated";
+let fullVMode = "cells";
+let activeFullVoltage = 67.2;
+let activeCellCount = 16;
+let activeCellFullV = 4.2;
+
+function getSettingsValues(){
+  return {
+    cellCount: Number(document.getElementById("cellCount").value),
+    cellNominalV: Number(document.getElementById("cellNominalV").value),
+    cellFullV: Number(document.getElementById("cellFullV").value),
+    zeroV: Number(document.getElementById("zeroV").value),
+    zeroVMode,
+    fullV: Number(document.getElementById("fullV").value),
+    fullVMode,
+    ah: Number(document.getElementById("ah").value),
+    amp: Number(document.getElementById("amp").value),
+    price: Number(document.getElementById("price").value)
+  };
+}
+
+function isValidSettings(data){
+  const rated = data.cellCount * data.cellNominalV;
+  const cellFull = data.cellCount * data.cellFullV;
+  return Number.isInteger(data.cellCount) && data.cellCount >= 1 && data.cellCount <= 40 &&
+    Number.isFinite(data.cellNominalV) && data.cellNominalV > 0 && data.cellNominalV <= 5 &&
+    Number.isFinite(data.cellFullV) && data.cellFullV > 0 && data.cellFullV <= 5 && cellFull > rated &&
+    Number.isFinite(data.zeroV) && data.zeroV >= 40 &&
+    Number.isFinite(data.fullV) && data.fullV > data.zeroV && data.fullV <= 200 &&
+    Number.isFinite(data.ah) && data.ah > 0 && Number.isFinite(data.amp) && data.amp > 0 &&
+    Number.isFinite(data.price) && data.price >= 0 &&
+    (data.zeroVMode === "rated" || data.zeroVMode === "custom") &&
+    (data.fullVMode === "cells" || data.fullVMode === "custom");
+}
+
+function updateZeroModeLabel(){
+  const el = document.getElementById("zeroModeLabel");
+  if(!el) return;
+  const count = Number(document.getElementById("cellCount").value);
+  const nominal = Number(document.getElementById("cellNominalV").value);
+  const rated = count * nominal;
+  if(zeroVMode === "rated" && Number.isFinite(rated)){
+    el.textContent = `기본값: 정격 전압 합계와 연동 (${count} × ${formatNum(nominal)}V = ${rated.toFixed(1)}V)`;
+  } else {
+    el.textContent = "사용자 지정 0% 전압 (입력값 자동 저장)";
+  }
+}
+
+function applyDefaultZeroVoltage(){
+  const count = Number(document.getElementById("cellCount").value);
+  const nominal = Number(document.getElementById("cellNominalV").value);
+  if(Number.isInteger(count) && count > 0 && Number.isFinite(nominal) && nominal > 0){
+    document.getElementById("zeroV").value = (count * nominal).toFixed(1);
+  }
+  updateZeroModeLabel();
+}
+
+function updateFullModeLabel(){
+  const el = document.getElementById("fullModeLabel");
+  if(!el) return;
+  const count = Number(document.getElementById("cellCount").value);
+  const cellFull = Number(document.getElementById("cellFullV").value);
+  const total = count * cellFull;
+  if(fullVMode === "cells" && Number.isFinite(total)){
+    el.textContent = `기본값: 셀 완충 전압 합계와 연동 (${count} × ${formatNum(cellFull)}V = ${total.toFixed(1)}V)`;
+  }else{
+    el.textContent = "사용자 지정 100% 전압 (입력값 자동 저장)";
+  }
+}
+
+function applyDefaultFullVoltage(){
+  const count = Number(document.getElementById("cellCount").value);
+  const cellFull = Number(document.getElementById("cellFullV").value);
+  if(Number.isInteger(count) && count > 0 && Number.isFinite(cellFull) && cellFull > 0){
+    document.getElementById("fullV").value = (count * cellFull).toFixed(1);
+  }
+  updateFullModeLabel();
+}
+
+function saveSettings(){
+  const data = getSettingsValues();
+  if(data.zeroVMode === "rated") data.zeroV = data.cellCount * data.cellNominalV;
+  if(data.fullVMode === "cells") data.fullV = data.cellCount * data.cellFullV;
+  if(!isValidSettings(data)){
+    const status = document.getElementById("settingsSaveStatus");
+    if(status) status.textContent = "입력값을 확인하세요. 유효한 값이 되면 자동 저장됩니다.";
+    return false;
+  }
+  try{
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(data));
+    const status = document.getElementById("settingsSaveStatus");
+    if(status) status.textContent = "✓ 설정 자동 저장 완료 (이 브라우저)";
+    return true;
+  }catch(err){
+    const status = document.getElementById("settingsSaveStatus");
+    if(status) status.textContent = "브라우저 저장소에 저장할 수 없습니다.";
+    return false;
+  }
+}
+
+function restoreSettings(){
+  try{
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if(!raw) return false;
+    const data = JSON.parse(raw);
+    if(!data || typeof data !== "object") return false;
+    const mode = data.zeroVMode === "custom" ? "custom" : "rated";
+    const fullMode = data.fullVMode === "custom" ? "custom" : "cells";
+    const candidate = {...data, zeroVMode:mode, fullVMode:fullMode};
+    // 이전 버전에서 자동 연동 중이던 기본 정격값은 새 기본값 3.7V 기준으로 전환합니다.
+    // 사용자가 0% 전압을 직접 지정한 설정은 기존 셀 정격값을 보존합니다.
+    if(mode === "rated" && Number(candidate.cellNominalV) === 3.6){
+      candidate.cellNominalV = DEFAULT_SETTINGS.cellNominalV;
+    }
+    if(mode === "rated") candidate.zeroV = Number(candidate.cellCount) * Number(candidate.cellNominalV);
+    if(!Number.isFinite(Number(candidate.fullV))) candidate.fullV = Number(candidate.cellCount) * Number(candidate.cellFullV);
+    if(fullMode === "cells") candidate.fullV = Number(candidate.cellCount) * Number(candidate.cellFullV);
+    if(!isValidSettings(candidate)) return false;
+    ["cellCount","cellNominalV","cellFullV","zeroV","fullV","ah","amp","price"].forEach(id => {
+      document.getElementById(id).value = candidate[id];
+    });
+    zeroVMode = mode;
+    fullVMode = fullMode;
+    updateZeroModeLabel();
+    updateFullModeLabel();
+    const status = document.getElementById("settingsSaveStatus");
+    if(status) status.textContent = "✓ 저장된 설정을 불러왔습니다.";
+    return true;
+  }catch(err){
+    return false;
+  }
+}
+
+function resetSettings(){
+  ["cellCount","cellNominalV","cellFullV","ah","amp","price"].forEach(id => {
+    document.getElementById(id).value = DEFAULT_SETTINGS[id];
+  });
+  zeroVMode = "rated";
+  fullVMode = "cells";
+  applyDefaultZeroVoltage();
+  applyDefaultFullVoltage();
+  setInitialVoltageAt50();
+  calculate();
+  saveSettings();
+}
+
+function onSettingInput(id){
+  if(id === "zeroV"){
+    zeroVMode = "custom";
+  }else if(id === "fullV"){
+    fullVMode = "custom";
+  }
+  if((id === "cellCount" || id === "cellNominalV") && zeroVMode === "rated") applyDefaultZeroVoltage();
+  if((id === "cellCount" || id === "cellFullV") && fullVMode === "cells") applyDefaultFullVoltage();
+  updateZeroModeLabel();
+  updateFullModeLabel();
+  calculate();
+  saveSettings();
+}
+
+function updatePointProfile(zeroVoltage, fullVoltage){
+  // 기본 곡선은 16S 삼원계 정격 59.2V(0%)~완충 67.2V(100%) 기준이며,
+  // 사용자가 0%·100% 전압을 바꾸면 구간 비율을 유지해 전체 전압을 환산합니다.
+  const baseZero = basePoints[0][1];
+  const baseFull = basePoints[basePoints.length - 1][1];
+  const scale = (fullVoltage - zeroVoltage) / (baseFull - baseZero);
+  activeFullVoltage = fullVoltage;
+  points = basePoints.map(([soc, voltage, ...rest]) => [
+    soc,
+    zeroVoltage + (voltage - baseZero) * scale,
+    ...rest
+  ]);
+}
+
+function formatNum(value, digits=2){
+  return Number(value.toFixed(digits)).toString();
+}
+
+function updateRatedVoltageDisplay(cellCount, cellNominalV){
+  const ratedVoltage = cellCount * cellNominalV;
+  const equation = `${cellCount} × ${formatNum(cellNominalV)}V = ${ratedVoltage.toFixed(1)}V`;
+  document.getElementById("ratedVoltageFormula").textContent = `정격 계산식: ${equation} (정격 전압)`;
+  return ratedVoltage;
+}
+
+function updateFullVoltageDisplay(cellCount, cellFullV, fullVoltage, zeroVoltage){
+  const cellTotal = cellCount * cellFullV;
+  const equation = `${cellCount} × ${formatNum(cellFullV)}V = ${cellTotal.toFixed(1)}V`;
+  const formulaText = fullVMode === "cells"
+    ? `완충 계산식: ${equation} (슬라이더 100% 기본값)`
+    : `셀 완충 합계: ${equation} · 슬라이더 100% 사용자 지정: ${fullVoltage.toFixed(1)}V`;
+  document.getElementById("fullVoltageFormula").textContent = formulaText;
+  document.getElementById("fullVoltageGuide").textContent = `${fullVoltage.toFixed(1)}V`;
+  document.getElementById("voltage").max = fullVoltage.toFixed(1);
+  document.getElementById("zeroV").max = (fullVoltage - 0.1).toFixed(1);
+  document.getElementById("fullV").min = (zeroVoltage + 0.1).toFixed(1);
+}
+
+function updateDynamicLabels(){
+  const v50 = voltageFromSoc(50).toFixed(1) + "V";
+  const v30 = voltageFromSoc(30).toFixed(1) + "V";
+  const v80 = voltageFromSoc(80).toFixed(1) + "V";
+  const v90 = voltageFromSoc(90).toFixed(1) + "V";
+  const v100 = voltageFromSoc(100).toFixed(1) + "V";
+  document.getElementById("storage50V").textContent = v50;
+  document.getElementById("daily30V").textContent = v30;
+  document.getElementById("daily90V").textContent = v90;
+  document.getElementById("target80").textContent = "목표 전압: " + v80;
+  document.getElementById("target90").textContent = "목표 전압: " + v90;
+  document.getElementById("target100").textContent = "목표 전압: " + v100;
+}
+
+function updateChargeExample(ah, amp, zeroVoltage, fullVoltage){
+  const el = document.getElementById("chargeExampleText");
+  if(!el) return;
+  const exampleV = Math.max(zeroVoltage, Math.min(fullVoltage, 64.0));
+  const exampleSoc = socFromV(exampleV);
+  const ccHours = exampleSoc < 80 ? chargeHours(exampleSoc, 80, ah, amp) : 0;
+  const cv1Hours = exampleSoc < 90 ? chargeHours(Math.max(exampleSoc, 80), 90, ah, amp) : 0;
+  const cv2Hours = exampleSoc < 100 ? chargeHours(Math.max(exampleSoc, 90), 100, ah, amp) : 0;
+  const totalHours = ccHours + cv1Hours + cv2Hours;
+  const segment = hours => hours > 0 ? fmtTime(hours) : "해당 없음";
+  el.textContent = `${ah}Ah 배터리, ${amp}A 충전 설정, ${exampleV.toFixed(1)}V(기준 잔량 추정 약 ${exampleSoc.toFixed(1)}%)에서 시작하면 CC ${segment(ccHours)}, CV1 ${segment(cv1Hours)}, CV2 ${segment(cv2Hours)}이며, 100%까지 총 ${fmtTime(totalHours)}입니다.`;
+}
 
 function socFromV(v){
   if(v <= points[0][1]) return 0;
@@ -358,30 +663,35 @@ function fmtTime(hours){
 
 function chargeHours(soc, target, ah, amp){
   if(soc >= target) return 0;
+  if(!Number.isFinite(soc) || !Number.isFinite(target) || !Number.isFinite(ah) || !Number.isFinite(amp) || ah <= 0 || amp <= 0) return 0;
   let hours = 0;
 
+  // CC: 80%까지 설정한 충전 전류가 유지된다고 가정
   if(soc < 80){
-    let ccTarget = Math.min(target, 80);
-    hours += (ah * (ccTarget - soc) / 100) / amp;
+    const endCC = Math.min(target, 80);
+    if(endCC > soc) hours += (ah * (endCC - soc) / 100) / amp;
   }
+  // CV1: 80~90% 평균 전류를 충전기 설정 전류의 70%로 가정
   if(target > 80 && soc < 90){
-    let startCV1 = Math.max(soc, 80);
-    let endCV1 = Math.min(target, 90);
-    hours += ((endCV1 - startCV1) / 10) * 1.0 * (ah / 70); 
+    const startCV1 = Math.max(soc, 80);
+    const endCV1 = Math.min(target, 90);
+    if(endCV1 > startCV1) hours += (ah * (endCV1 - startCV1) / 100) / (amp * 0.70);
   }
+  // CV2: 90~100% 평균 전류를 충전기 설정 전류의 56%로 가정
   if(target > 90 && soc < 100){
-    let startCV2 = Math.max(soc, 90);
-    let endCV2 = Math.min(target, 100);
-    hours += ((endCV2 - startCV2) / 10) * 1.25 * (ah / 70);
+    const startCV2 = Math.max(soc, 90);
+    const endCV2 = Math.min(target, 100);
+    if(endCV2 > startCV2) hours += (ah * (endCV2 - startCV2) / 100) / (amp * 0.56);
   }
-
   return hours;
 }
 
 function calcEnergyDetailed(soc, target, ah) {
   if(soc >= target) return 0;
   const neededAh = (ah * (target - soc)) / 100;
-  const avgVoltage = 64.0;
+  const startVoltage = voltageFromSoc(soc);
+  const endVoltage = voltageFromSoc(target);
+  const avgVoltage = (startVoltage + endVoltage) / 2;
   const efficiency = 0.88;
   return (neededAh * avgVoltage) / 1000 / efficiency;
 }
@@ -409,20 +719,23 @@ function buildRef(currentV, currentSoc, h80, h90, h100, ah, amp){
   ref.innerHTML = "";
   let inserted = false;
 
-  points.forEach(([s, v, cc, cv1, cv2, note], idx) => {
+  points.forEach(([s, v, note]) => {
     if (!inserted && currentV <= v) {
       ref.innerHTML += renderNowRow(currentV, currentSoc, h80, h90, h100);
       inserted = true;
     }
 
-    let rowClass = (s === 30 ? "row-start" : (s === 90 ? "row-end" : ""));
+    const ccText = s >= 80 ? "완료 (CC)" : fmtTime(chargeHours(s, 80, ah, amp));
+    const cv1Text = s >= 90 ? "완료 (CV1)" : fmtTime(chargeHours(s, 90, ah, amp));
+    const cv2Text = s >= 100 ? "완료 (CV2)" : fmtTime(chargeHours(s, 100, ah, amp));
+    const rowClass = (s === 30 ? "row-start" : (s === 90 ? "row-end" : ""));
 
     ref.innerHTML += `<tr class="${rowClass}">
       <td data-label="잔량" style="color:${getSocTone(s)}!important;font-weight:700">${s}%</td>
       <td data-label="전압" style="color:${getVoltageTone(s)}!important;font-weight:700">${v.toFixed(1)}V</td>
-      <td data-label="CC 80%">${cc}</td>
-      <td data-label="CV1 90%">${cv1}</td>
-      <td data-label="CV2 100%">${cv2}</td>
+      <td data-label="CC 80%">${ccText}</td>
+      <td data-label="CV1 90%">${cv1Text}</td>
+      <td data-label="CV2 100%">${cv2Text}</td>
       <td data-label="비고">${note}</td>
     </tr>`;
   });
@@ -455,7 +768,7 @@ function voltageFromSoc(soc){
     const [s1,v1] = points[i], [s2,v2] = points[i+1];
     if(soc >= s1 && soc <= s2) return v1 + (soc-s1)*(v2-v1)/(s2-s1);
   }
-  return 64.0;
+  return (points[0][1] + points[points.length - 1][1]) / 2;
 }
 
 function buildSliderScale(){
@@ -481,6 +794,14 @@ function buildSliderScale(){
   scaleBottom.innerHTML = marks.map(({soc, cls}) => `<div class="${cls}" style="left:${soc}%;"><span class="mark-label">${soc}%</span></div>`).join('');
 }
 
+function setInitialVoltageAt50(){
+  const zeroV = Number(document.getElementById("zeroV").value);
+  const fullV = Number(document.getElementById("fullV").value);
+  if(!Number.isFinite(zeroV) || !Number.isFinite(fullV) || fullV <= zeroV) return;
+  updatePointProfile(zeroV, fullV);
+  document.getElementById("voltage").value = voltageFromSoc(50).toFixed(1);
+}
+
 function syncSliderFromVoltage(v){
   const soc = Math.max(0,Math.min(100,socFromV(v)));
   document.getElementById('socSlider').value = String(Math.round(soc));
@@ -490,16 +811,51 @@ function syncSliderFromVoltage(v){
 
 function calculate(){
   const v = parseFloat(document.getElementById('voltage').value);
+  const cellCount = parseInt(document.getElementById('cellCount').value, 10);
+  const cellNominalV = parseFloat(document.getElementById('cellNominalV').value);
+  const ratedVoltage = cellCount * cellNominalV;
+  const cellFullV = parseFloat(document.getElementById('cellFullV').value);
+  const cellFullTotal = cellCount * cellFullV;
+  const fullVoltage = parseFloat(document.getElementById('fullV').value);
+  const zeroV = parseFloat(document.getElementById('zeroV').value);
   const ah = parseFloat(document.getElementById('ah').value);
   const amp = parseFloat(document.getElementById('amp').value);
   const price = parseFloat(document.getElementById('price').value);
+  const messageEl = document.getElementById('message');
 
-  if(!isFinite(v) || !isFinite(ah) || !isFinite(amp) || !isFinite(price)) return;
-  if(v < 55 || v > 67.2 || ah <= 0 || amp <= 0) return;
+  if(!Number.isInteger(cellCount) || cellCount < 1 || cellCount > 40 || !isFinite(cellNominalV) || cellNominalV <= 0 || cellNominalV > 5 || !isFinite(ratedVoltage) || !isFinite(cellFullV) || cellFullV <= 0 || cellFullV > 5 || !isFinite(cellFullTotal) || cellFullTotal <= ratedVoltage){
+    messageEl.textContent = "셀 수, 셀당 정격 전압, 셀당 완충 전압을 확인하세요. 완충 전압 합계는 정격 전압 합계보다 높아야 합니다.";
+    return;
+  }
+  if(!isFinite(fullVoltage) || fullVoltage <= zeroV || fullVoltage > 200){
+    messageEl.textContent = "슬라이더 100% 기준 전압은 0% 기준 전압보다 높게 입력하세요.";
+    return;
+  }
+  if(!isFinite(zeroV) || zeroV < 40 || zeroV >= fullVoltage){
+    messageEl.textContent = `0% 기준 전압은 40.0V 이상, 100% 기준 전압 ${fullVoltage.toFixed(1)}V 미만으로 입력하세요.`;
+    return;
+  }
+  if(!isFinite(v) || !isFinite(ah) || !isFinite(amp) || !isFinite(price) || ah <= 0 || amp <= 0 || price < 0){
+    messageEl.textContent = "현재 전압, 배터리 용량, 충전 전류 및 전기요금을 확인하세요.";
+    return;
+  }
+  if(v < 40 || v > fullVoltage) {
+    messageEl.textContent = `현재 전압은 40.0~${fullVoltage.toFixed(1)}V 범위로 입력하세요.`;
+    return;
+  }
 
-  const estWattMin = Math.round(60 * amp);
-  const estWattMax = Math.round(67.2 * amp);
-  document.getElementById('defaultSpecText').textContent = `현재 기본값: 🔋리튬배터리: 60V ${ah}Ah · ⚡충전기: 60V ${amp}A (${estWattMin}W~${estWattMax}W MAX) · ⚡전기료: ${price}원/kWh`;
+  activeCellCount = cellCount;
+  activeCellFullV = cellFullV;
+  updatePointProfile(zeroV, fullVoltage);
+  updateRatedVoltageDisplay(cellCount, cellNominalV);
+  updateFullVoltageDisplay(cellCount, cellFullV, fullVoltage, zeroV);
+  buildSliderScale();
+  updateDynamicLabels();
+  updateChargeExample(ah, amp, zeroV, fullVoltage);
+
+  const estWattMax = Math.round(fullVoltage * amp);
+  document.getElementById('defaultSpecText').textContent =
+    `현재 설정: 🔋${cellCount}S ${ah}Ah · 정격 ${cellCount} × ${formatNum(cellNominalV)}V = ${ratedVoltage.toFixed(1)}V · 셀 완충 합계 ${cellFullTotal.toFixed(1)}V · 슬라이더 0% ${zeroV.toFixed(1)}V / 100% ${fullVoltage.toFixed(1)}V · ⚡충전 ${amp}A (최대 약 ${estWattMax}W) · 전기료 ${price}원/kWh`;
 
   const soc = socFromV(v);
   const h80 = chargeHours(soc, 80, ah, amp);
@@ -509,7 +865,7 @@ function calculate(){
   const need80 = Math.max(0, ah * (80 - soc) / 100);
   const need90 = Math.max(0, ah * (90 - soc) / 100);
   const need100 = Math.max(0, ah * (100 - soc) / 100);
-  
+
   const e80 = calcEnergyDetailed(soc, 80, ah);
   const e90 = calcEnergyDetailed(soc, 90, ah);
   const e100 = calcEnergyDetailed(soc, 100, ah);
@@ -518,9 +874,9 @@ function calculate(){
   document.getElementById('t90').textContent = fmtTime(h90);
   document.getElementById('t100').textContent = fmtTime(h100);
 
-  document.getElementById('s80').textContent = "약 66.0V";
-  document.getElementById('s90').textContent = "약 66.6V";
-  document.getElementById('s100').textContent = "67.2V";
+  document.getElementById('s80').textContent = "약 " + voltageFromSoc(80).toFixed(1) + "V";
+  document.getElementById('s90').textContent = "약 " + voltageFromSoc(90).toFixed(1) + "V";
+  document.getElementById('s100').textContent = voltageFromSoc(100).toFixed(1) + "V";
 
   document.getElementById('ah80').textContent = need80.toFixed(1) + "Ah";
   document.getElementById('ah90').textContent = need90.toFixed(1) + "Ah";
@@ -539,24 +895,27 @@ function calculate(){
   document.getElementById('won100').textContent = Math.round(e100 * price).toLocaleString() + "원";
 
   const bracketSoc = soc >= 100 ? 100 : Math.floor(soc / 10) * 10;
-  let currentNote = points[points.length - 1][5];
+  let currentNote = points[points.length - 1][2];
   for(let i = 0; i < points.length; i++) {
     if(points[i][0] === bracketSoc) {
-      currentNote = points[i][5];
+      currentNote = points[i][2];
       break;
     }
   }
 
   const time90 = fmtTime(h90);
-  // 충전 시간과 비고 사이에 빈칸(공백 문자열)을 충분히 삽입하여 간격 조정
-  const messageEl = document.getElementById('message');
   messageEl.style.borderLeftColor = getSocTone(soc);
-  messageEl.innerHTML = `<span style="color:${getSocTone(soc)};font-weight:700">${currentNote}</span>&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:${getSocTone(90)};font-weight:700">90% 충전시간: ${time90}</span>`;
+  messageEl.innerHTML =
+    `<span style="color:${getSocTone(soc)};font-weight:700">${currentNote}</span>&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:${getSocTone(90)};font-weight:700">90% 충전시간: ${time90}</span>`;
 
   syncSliderFromVoltage(v);
   buildRef(v, soc, h80, h90, h100, ah, amp);
 }
 
+restoreSettings();
+updateZeroModeLabel();
+updateFullModeLabel();
+setInitialVoltageAt50();
 buildSliderScale();
 document.getElementById('socSlider').addEventListener('input', e => {
   const soc = Number(e.target.value);
@@ -568,10 +927,27 @@ document.getElementById('socSlider').addEventListener('input', e => {
 
 calculate();
 
-['voltage','ah','amp','price'].forEach(id => {
-  document.getElementById(id).addEventListener('input', calculate);
+['cellCount','cellNominalV','cellFullV','zeroV','fullV','ah','amp','price'].forEach(id => {
+  document.getElementById(id).addEventListener('input', () => onSettingInput(id));
 });
+document.getElementById('voltage').addEventListener('input', calculate);
 document.getElementById('voltage').addEventListener('keydown', e => { if(e.key === "Enter") calculate(); });
+
+// 독립 실행형·내장 팝업 공통 규칙: 계산기 바깥 빈 공간을 클릭하면 닫기
+(function bindOutsideBlankClose(){
+  const content = document.querySelector('.wrap');
+  if(!content) return;
+  document.addEventListener('click', e => {
+    if(content.contains(e.target)) return;
+    if(e.target !== document.body && e.target !== document.documentElement) return;
+    if(window.parent && window.parent !== window){
+      window.parent.postMessage('pop-close', '*');
+      return;
+    }
+    window.close();
+  }, true);
+})();
+
 </script>
 </body>
 </html>
